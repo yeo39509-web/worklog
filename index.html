@@ -93,7 +93,12 @@ async function loadTemplate(path){const r=await fetch(path);if(!r.ok)throw new E
 function setCellValue(ws,a,v){ws.getCell(a).value=v==null?'':v}
 function clearRow(ws,r){for(let c=1;c<=ws.columnCount;c++)ws.getCell(r,c).value=null}
 function copyRowStyle(ws,from,to){const a=ws.getRow(from),b=ws.getRow(to);b.height=a.height;for(let c=1;c<=ws.columnCount;c++){const s=a.getCell(c),d=b.getCell(c);d.style=JSON.parse(JSON.stringify(s.style||{}))}}
-function dateVal(v){return v?new Date(v+'T00:00:00'):null}
+// 날짜를 Excel 날짜 일련번호로 변환해 시간대에 따른 하루 밀림 방지
+function dateVal(v){
+ if(!v)return null;
+ const [y,m,d]=v.split('-').map(Number);
+ return Math.floor((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000);
+}
 async function downloadWorkbook(wb,name){const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function removeVisibleBlankRows(ws,lastRow,lastCol){
  // 실제 내용이 있는 행은 숨김 해제하고, 그 아래 빈 행은 숨김 및 테두리 제거
